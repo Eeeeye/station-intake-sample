@@ -1,0 +1,62 @@
+services:
+  db:
+    image: pgvector/pgvector:pg16
+    environment:
+      POSTGRES_USER: console
+      POSTGRES_PASSWORD: isolated_demo
+      POSTGRES_DB: intake
+    volumes:
+      - intakedata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h localhost -U console -d intake"]
+      interval: 2s
+      timeout: 4s
+      retries: 50
+    networks: [data]
+  cache:
+    image: valkey/valkey:7.2
+    command: ["valkey-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 3s
+      retries: 35
+    networks: [data]
+  intake:
+    build: .
+    environment:
+      DATABASE_URL: postgresql://console:isolated_demo@db:5432/intake
+      VALKEY_URL: valkey://cache:6379/0
+      MOCK_IDENTITIES: "1"
+      MODEL_MODE: "disabled"
+    networks: [edge, data]
+    depends_on:
+      db: {condition: service_healthy}
+      cache: {condition: service_healthy}
+    ports: ["127.0.0.1:${INTAKE_PORT:-8143}:8080"]
+    read_only: true
+    tmpfs: ["/tmp"]
+    cap_drop: ["ALL"]
+    security_opt: ["no-new-privileges:true"]
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/api/v1/health', timeout=3)"]
+      interval: 4s
+      timeout: 5s
+      retries: 25
+  browser:
+    profiles: ["checks"]
+    build:
+      context: .
+      dockerfile: qa/Dockerfile
+    network_mode: "service:intake"
+    depends_on:
+      intake:
+        condition: service_healthy
+    shm_size: 512m
+    init: true
+networks:
+  data:
+    internal: true
+  edge:
+volumes:
+  intakedata:

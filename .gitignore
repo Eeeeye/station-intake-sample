@@ -1,0 +1,11 @@
+__pycache__/
+*.py[cod]
+.env*
+.DS_Store
+.venv/
+node_modules/
+app/static/app.*
+reports/
+*.log
+*.local
+*.tmp

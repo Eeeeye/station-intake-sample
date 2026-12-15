@@ -1,0 +1,12 @@
+CSV + XLSX replay: 100, 90 unique, 10 duplicates, 30/30/30. Second import 0 added.
+State matrix: checked 64/64 pairs.
+50 HTTP clients, 5 seats. Accepted 5, full 45. SQL: station = slots = bookings = people = booking.created = 5.
+HMAC loopback HTTP, first acknowledgement lost: 6 delivered, 6 distinct receipts, 1 retried.
+64 HTTP transitions checked against durable state and versions.
+Ran 15 tests in 1.840s
+OK
+Masks, watermark, required reasons, vault, tab blur, timed purge, empty web storage passed
+Change history, book, reschedule, cancel, human follow-up and archive passed
+Week, day, quota edit passed
+CSV/XLSX downloads, CSV import, event panel, role change passed
+Local workflow passed without page errors

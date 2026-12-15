@@ -1,0 +1,16 @@
+{
+  "name": "station-intake",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "build": "esbuild src/main.jsx --minify --bundle --legal-comments=linked --outfile=../app/static/app.js"
+  },
+  "dependencies": {
+    "@ant-design/icons": "6.3.4",
+    "antd": "6.7.4",
+    "dayjs": "1.11.23",
+    "esbuild": "0.28.2",
+    "react": "19.3.1",
+    "react-dom": "19.3.1"
+  }
+}
